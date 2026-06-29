@@ -228,14 +228,6 @@ export class Commands {
               data,
               fileInfo.fullPath
             );
-
-            const bwtAlgo = this.selector.getAlgorithm("bwt");
-            if (algorithm === bwtAlgo && fileStats.size > 1 * 1024 * 1024) {
-              const gzipAlgo = this.selector.getAlgorithm("gzip");
-              if (gzipAlgo) {
-                algorithm = gzipAlgo;
-              }
-            }
           }
         }
 
@@ -1424,7 +1416,7 @@ export class Commands {
 
     console.log("Testing NSX algorithms...\n");
 
-    const algorithms = ["brotli", "gzip", "store"];
+    const algorithms = ["brotli", "gzip", "zstd", "store"];
     const levels = [1, 6, 9, 11];
 
     for (const algo of algorithms) {
@@ -1573,7 +1565,7 @@ export class Commands {
           .map((p) => `"${this.normalizePath(p)}"`)
           .join(" ");
         exec(
-          `7z a -mx=9 "${sevenZipPath}" ${inputFor7z}`,
+          `7z a -mx=9 -ms=on -mfb=273 "${sevenZipPath}" ${inputFor7z}`,
           (error: Error | null) => {
             if (error) reject(error);
             else resolve();
@@ -1586,7 +1578,7 @@ export class Commands {
       const sevenZipRatio = (1 - sevenZipStats.size / totalOriginalSize) * 100;
 
       results.push({
-        name: "7z (LZMA2)",
+        name: "7z (LZMA2 ultra-solid)",
         size: sevenZipStats.size,
         ratio: sevenZipRatio,
         compressTime: sevenZipTime,
@@ -1600,12 +1592,59 @@ export class Commands {
       );
     } catch {
       results.push({
-        name: "7z (LZMA2)",
+        name: "7z (LZMA2 ultra-solid)",
         size: 0,
         ratio: 0,
         compressTime: 0,
         decompressTime: 0,
         error: "Not available (install 7-Zip and add to PATH)",
+      });
+      console.log(` Not available`);
+    }
+
+    const zstdPath = join(tempDir, "test.zst");
+    process.stdout.write(`  Testing zstd CLI...`.padEnd(30));
+    try {
+      const zstdStart = Date.now();
+      await new Promise<void>((resolve, reject) => {
+        const { exec } = require("child_process");
+        const inputForZstd = options.input
+          .map((p) => `"${this.normalizePath(p)}"`)
+          .join(" ");
+        exec(
+          `zstd -19 --long=27 --ultra -f -o "${zstdPath}" ${inputForZstd}`,
+          (error: Error | null) => {
+            if (error) reject(error);
+            else resolve();
+          }
+        );
+      });
+      const zstdTime = Date.now() - zstdStart;
+
+      const zstdStats = await stat(zstdPath);
+      const zstdRatio = (1 - zstdStats.size / totalOriginalSize) * 100;
+
+      results.push({
+        name: "zstd CLI (-19 --long)",
+        size: zstdStats.size,
+        ratio: zstdRatio,
+        compressTime: zstdTime,
+        decompressTime: 0,
+      });
+
+      console.log(
+        ` ${this.formatBytes(zstdStats.size).padStart(10)} (${zstdRatio.toFixed(
+          1
+        )}%) ${(zstdTime / 1000).toFixed(2)}s`
+      );
+    } catch {
+      results.push({
+        name: "zstd CLI (-19 --long)",
+        size: 0,
+        ratio: 0,
+        compressTime: 0,
+        decompressTime: 0,
+        error: "Not available (install zstd and add to PATH)",
       });
       console.log(` Not available`);
     }
@@ -1657,7 +1696,7 @@ export class Commands {
         .filter((r) => r.name.startsWith("NSX") && r.ratio > 0)
         .sort((a, b) => a.compressTime - b.compressTime)[0];
       const zip = validResults.find((r) => r.name === "ZIP");
-      const sevenZ = validResults.find((r) => r.name === "7z (LZMA2)");
+      const sevenZ = validResults.find((r) => r.name === "7z (LZMA2 ultra-solid)");
 
       console.log("\n" + "─".repeat(64));
       console.log("\nCOMPARISON:");
@@ -1711,7 +1750,7 @@ export class Commands {
         const timeVs7z =
           sevenZ.compressTime / Math.max(bestRatio.compressTime, 1);
 
-        console.log(`\nvs 7z:`);
+        console.log(`\nvs 7z (ultra-solid):`);
         console.log(
           `   Compression: ${ratioVs7z > 0 ? "+" : ""}${ratioVs7z.toFixed(
             1

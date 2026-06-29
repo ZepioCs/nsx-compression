@@ -1,4 +1,4 @@
-import { CompressionAlgorithm } from "./base";
+import type { CompressionAlgorithm } from "./base";
 
 export class LZMAAlgorithm implements CompressionAlgorithm {
   name = "gzip";
@@ -11,10 +11,8 @@ export class LZMAAlgorithm implements CompressionAlgorithm {
   async compress(data: Uint8Array): Promise<Uint8Array> {
     try {
       const { gzipSync } = await import("zlib");
-      const compressed = gzipSync(Buffer.from(data), {
-        level: this.compressionLevel === 9 ? 9 : Math.max(1, Math.min(9, this.compressionLevel)),
-      });
-      return new Uint8Array(compressed);
+      const level = Math.max(1, Math.min(9, this.compressionLevel));
+      return gzipSync(data, { level });
     } catch (error) {
       throw new Error(`LZMA compression failed: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -23,8 +21,7 @@ export class LZMAAlgorithm implements CompressionAlgorithm {
   async decompress(data: Uint8Array): Promise<Uint8Array> {
     try {
       const { gunzipSync } = await import("zlib");
-      const decompressed = gunzipSync(Buffer.from(data));
-      return new Uint8Array(decompressed);
+      return gunzipSync(data);
     } catch (error) {
       throw new Error(`LZMA decompression failed: ${error instanceof Error ? error.message : String(error)}`);
     }

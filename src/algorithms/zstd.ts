@@ -1,43 +1,44 @@
-import { CompressionAlgorithm } from "./base";
+import type { CompressionAlgorithm } from "./base";
+import { ZstdCodec } from "zstd-codec";
+
+interface ZstdSimple {
+  compress(data: Uint8Array, level?: number): Uint8Array;
+  decompress(data: Uint8Array): Uint8Array;
+}
+
+let zstdPromise: Promise<ZstdSimple> | null = null;
+
+function getZstdSimple(): Promise<ZstdSimple> {
+  if (!zstdPromise) {
+    zstdPromise = new Promise<ZstdSimple>((resolve, reject) => {
+      ZstdCodec.run((zstd: { Simple: new () => ZstdSimple }) => {
+        try {
+          resolve(new zstd.Simple());
+        } catch (e) {
+          reject(e);
+        }
+      });
+    });
+  }
+  return zstdPromise;
+}
 
 export class ZstdAlgorithm implements CompressionAlgorithm {
   name = "zstd";
-  private compressionLevel: number = 3;
+  private compressionLevel: number;
 
-  constructor(compressionLevel: number = 3) {
+  constructor(compressionLevel: number = 19) {
     this.compressionLevel = compressionLevel;
   }
 
   async compress(data: Uint8Array): Promise<Uint8Array> {
-    try {
-      const { compress } = await import("zstd-codec");
-      const compressed = compress(data, this.compressionLevel);
-      return compressed;
-    } catch {
-      try {
-        const zstd = await import("node-zstd");
-        const compressed = zstd.compress(Buffer.from(data), this.compressionLevel);
-        return new Uint8Array(compressed);
-      } catch {
-        throw new Error("Zstandard compression not available. Please install 'zstd-codec' or 'node-zstd' package.");
-      }
-    }
+    const zstd = await getZstdSimple();
+    return zstd.compress(data, this.compressionLevel);
   }
 
   async decompress(data: Uint8Array): Promise<Uint8Array> {
-    try {
-      const { decompress } = await import("zstd-codec");
-      const decompressed = decompress(data);
-      return decompressed;
-    } catch {
-      try {
-        const zstd = await import("node-zstd");
-        const decompressed = zstd.decompress(Buffer.from(data));
-        return new Uint8Array(decompressed);
-      } catch {
-        throw new Error("Zstandard decompression not available. Please install 'zstd-codec' or 'node-zstd' package.");
-      }
-    }
+    const zstd = await getZstdSimple();
+    return zstd.decompress(data);
   }
 
   getCompressionLevel(): number {
@@ -51,4 +52,3 @@ export class ZstdAlgorithm implements CompressionAlgorithm {
     this.compressionLevel = level;
   }
 }
-

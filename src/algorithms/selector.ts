@@ -1,8 +1,7 @@
-import { CompressionAlgorithm } from "./base";
+import type { CompressionAlgorithm } from "./base";
 import { LZMAAlgorithm } from "./lzma";
 import { BrotliAlgorithm } from "./brotli";
 import { ZstdAlgorithm } from "./zstd";
-import { BWTAlgorithm } from "./bwt";
 import { StoreAlgorithm } from "./store";
 import { FileTypeDetector, FileType } from "../analyzer/detector";
 import { EntropyAnalyzer } from "../analyzer/entropy";
@@ -21,7 +20,6 @@ export class AlgorithmSelector {
     this.algorithms.set("store", new StoreAlgorithm());
     this.algorithms.set("gzip", new LZMAAlgorithm(Math.min(9, this.compressionLevel)));
     this.algorithms.set("brotli", new BrotliAlgorithm(Math.min(11, this.compressionLevel)));
-    this.algorithms.set("bwt", new BWTAlgorithm(9));
     try {
       this.algorithms.set("zstd", new ZstdAlgorithm(Math.min(22, this.compressionLevel)));
     } catch {

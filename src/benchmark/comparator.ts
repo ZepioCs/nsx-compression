@@ -2,7 +2,7 @@ import { exec } from "child_process";
 import { promisify } from "util";
 import { stat } from "fs/promises";
 import { getFileSize } from "../utils/io";
-import { BenchmarkResult } from "./runner";
+import type { BenchmarkResult } from "./runner";
 
 const execAsync = promisify(exec);
 

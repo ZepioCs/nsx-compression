@@ -8,6 +8,7 @@ import type { CompressionAlgorithm } from "../algorithms/base";
 import { readFileBuffer, writeFileBuffer } from "../utils/io";
 import { BufferUtils } from "../utils/buffer";
 import { getConcurrency, getIOConcurrency } from "../utils/parallel";
+import { parallelCompress, parallelDecompress } from "../utils/worker-pool";
 import { stat, mkdir } from "fs/promises";
 import { join, dirname } from "path";
 
@@ -175,7 +176,7 @@ export class StreamingArchive {
       while (!compressionDone || blocksToCompress.length > 0) {
         const blockTask = blocksToCompress.shift();
         if (blockTask) {
-          const compressed = await algorithm.compress(blockTask.data);
+          const compressed = await parallelCompress(algorithm, blockTask.data);
           compressedBlocksMap.set(blockTask.index, {
             compressed,
             uncompressedSize: blockTask.uncompressedSize,
@@ -692,7 +693,7 @@ export class StreamingArchive {
     const compressedData = new Uint8Array(
       await file.slice(start, end).arrayBuffer()
     );
-    const decompressed = await algorithm.decompress(compressedData);
+    const decompressed = await parallelDecompress(algorithm, compressedData);
 
     this.decompressedBlocksMap.set(blockIndex, decompressed);
     return decompressed;

@@ -1,4 +1,4 @@
-import { CompressionAlgorithm } from "./base";
+import type { CompressionAlgorithm } from "./base";
 
 export class StoreAlgorithm implements CompressionAlgorithm {
   name = "store";
