@@ -1,9 +1,24 @@
 import { Worker } from "worker_threads";
 import { cpus } from "os";
+import { existsSync } from "fs";
+import { fileURLToPath } from "url";
 import { gzipSync, gunzipSync, brotliCompressSync, brotliDecompressSync, constants } from "zlib";
 import type { CompressionAlgorithm } from "../algorithms/base";
 
 const WORKER_URL = new URL("../workers/compression-worker.ts", import.meta.url);
+
+// In `bun build --compile` binaries, import.meta.url resolves to an embedded
+// bundle path (e.g. B:/~BUN/root/nsx.exe) and the worker .ts file is not on
+// disk. Bun compiled binaries cannot spawn external worker scripts, so we
+// detect this and fall back to inline (single-threaded) compression.
+function workerFileAvailable(): boolean {
+  try {
+    const path = fileURLToPath(WORKER_URL);
+    return existsSync(path);
+  } catch {
+    return false;
+  }
+}
 
 type ResolveFn = (data: Uint8Array) => void;
 type RejectFn = (err: Error) => void;
@@ -33,6 +48,11 @@ class CompressionWorkerPool {
   private ensureInit(): void {
     if (this.initAttempted) return;
     this.initAttempted = true;
+    if (!workerFileAvailable()) {
+      // Compiled binary: worker file not on disk, use inline compression.
+      this.enabled = false;
+      return;
+    }
     try {
       const count = Math.max(1, cpus().length);
       for (let i = 0; i < count; i++) {

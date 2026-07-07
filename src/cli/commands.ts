@@ -6,9 +6,10 @@ import { ParallelSolidArchive } from "../container/parallel-solid-archive";
 import { StreamingArchive } from "../container/streaming-archive";
 import { AlgorithmSelector } from "../algorithms/selector";
 import { readFileBuffer, writeFileBuffer, fileExists } from "../utils/io";
-import { readdir, stat } from "fs/promises";
+import { readdir, stat, readFile } from "fs/promises";
 import { join, dirname, basename, relative, resolve } from "path";
 import { mkdir } from "fs/promises";
+import { fileURLToPath } from "url";
 import {
   getConcurrency,
   getIOConcurrency,
@@ -1352,6 +1353,15 @@ export class Commands {
   }
 
   async benchmark(options: CliOptions): Promise<void> {
+    if (options.corpus) {
+      const corpusInputs = await this.resolveCorpusInputs(!!options.corpusFull);
+      if (corpusInputs.length === 0) {
+        console.log("No corpus samples found. See corpus/README.md.");
+        return;
+      }
+      options = { ...options, input: corpusInputs };
+    }
+
     if (options.input.length === 0) {
       console.log("No input files specified. Using src/ folder for benchmark.");
       options.input = ["src"];
@@ -1416,7 +1426,9 @@ export class Commands {
 
     console.log("Testing NSX algorithms...\n");
 
-    const algorithms = ["brotli", "gzip", "zstd", "store"];
+    const algorithms = ["brotli", "gzip", "zstd", "store"].filter((a) =>
+      this.selector.getAlgorithm(a) !== undefined
+    );
     const levels = [1, 6, 9, 11];
 
     for (const algo of algorithms) {
@@ -1815,5 +1827,92 @@ export class Commands {
     const sizes = ["B", "KB", "MB", "GB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
+  }
+
+  private async resolveCorpusInputs(includeExternal: boolean): Promise<string[]> {
+    const candidates = [
+      join(process.cwd(), "corpus"),
+      join(dirname(fileURLToPath(import.meta.url)), "..", "..", "corpus"),
+      join(process.cwd(), "..", "corpus"),
+    ];
+    let corpusDir: string | null = null;
+    for (const candidate of candidates) {
+      if (await fileExists(join(candidate, "manifest.json"))) {
+        corpusDir = candidate;
+        break;
+      }
+    }
+    if (!corpusDir) {
+      console.error(`corpus: manifest.json not found in any of: ${candidates.join(", ")}`);
+      return [];
+    }
+
+    const manifestPath = join(corpusDir, "manifest.json");
+    let manifest: { samples?: Array<{ path: string; name: string; category: string; size: number; sha256: string }> };
+    try {
+      const raw = await readFile(manifestPath, "utf8");
+      manifest = JSON.parse(raw);
+    } catch (error) {
+      console.error(`corpus: failed to read ${manifestPath}: ${error instanceof Error ? error.message : String(error)}`);
+      return [];
+    }
+
+    const inputs: string[] = [];
+    console.log(`Corpus: ${corpusDir}`);
+
+    for (const sample of manifest.samples ?? []) {
+      const fullPath = join(corpusDir, sample.path);
+      if (await fileExists(fullPath)) {
+        inputs.push(fullPath);
+      } else {
+        console.warn(`  Warning: sample missing: ${sample.path}`);
+      }
+    }
+    console.log(`  Samples: ${inputs.length}`);
+
+    if (includeExternal) {
+      const externalDir = join(corpusDir, "external");
+      let externalCount = 0;
+      let externalBytes = 0;
+      try {
+        const entries = await readdir(externalDir, { withFileTypes: true });
+        for (const entry of entries) {
+          if (!entry.isFile() && !entry.isDirectory()) continue;
+          if (entry.name.startsWith(".")) continue;
+          const entryPath = join(externalDir, entry.name);
+          if (entry.isDirectory()) {
+            const sub = await this.getAllFiles(entryPath);
+            for (const subFile of sub) {
+              inputs.push(subFile);
+              externalCount++;
+              try {
+                const fs = await stat(subFile);
+                externalBytes += fs.size;
+              } catch {
+                // ignore
+              }
+            }
+          } else {
+            inputs.push(entryPath);
+            externalCount++;
+            try {
+              const fs = await stat(entryPath);
+              externalBytes += fs.size;
+            } catch {
+              // ignore
+            }
+          }
+        }
+      } catch {
+        // external/ does not exist; that's fine for --corpus-full
+      }
+      if (externalCount > 0) {
+        console.log(`  External: ${externalCount} files (${this.formatBytes(externalBytes)})`);
+      } else {
+        console.log(`  External: none (see corpus/README.md to populate)`);
+      }
+    }
+
+    return inputs;
   }
 }

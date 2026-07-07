@@ -1,0 +1,36 @@
+2026-07-07T00:00:00.000Z INFO  server starting on port 8080
+2026-07-07T00:00:00.123Z INFO  loaded config from /etc/nsx/config.json
+2026-07-07T00:00:00.456Z DEBUG worker pool initialized (8 workers)
+2026-07-07T00:00:01.001Z INFO  client connected id=1 remote=192.168.1.10:54321
+2026-07-07T00:00:01.234Z DEBUG request id=1 method=GET path=/api/health
+2026-07-07T00:00:01.235Z INFO  response id=1 status=200 elapsed=1ms
+2026-07-07T00:00:02.001Z INFO  client connected id=2 remote=192.168.1.11:54322
+2026-07-07T00:00:02.234Z DEBUG request id=2 method=POST path=/api/compress
+2026-07-07T00:00:02.567Z INFO  response id=2 status=200 elapsed=333ms bytes=4194304
+2026-07-07T00:00:03.001Z INFO  client connected id=3 remote=192.168.1.12:54323
+2026-07-07T00:00:03.234Z DEBUG request id=3 method=POST path=/api/compress
+2026-07-07T00:00:03.501Z WARN  response id=3 status=413 elapsed=267ms reason=payload too large
+2026-07-07T00:00:04.001Z INFO  client connected id=4 remote=192.168.1.13:54324
+2026-07-07T00:00:04.234Z DEBUG request id=4 method=GET path=/api/list
+2026-07-07T00:00:04.235Z INFO  response id=4 status=200 elapsed=1ms
+2026-07-07T00:00:05.001Z INFO  client connected id=5 remote=192.168.1.10:54325
+2026-07-07T00:00:05.234Z DEBUG request id=5 method=POST path=/api/decompress
+2026-07-07T00:00:05.467Z INFO  response id=5 status=200 elapsed=233ms bytes=4194304
+2026-07-07T00:00:06.001Z INFO  client connected id=6 remote=192.168.1.11:54326
+2026-07-07T00:00:06.234Z DEBUG request id=6 method=GET path=/api/health
+2026-07-07T00:00:06.235Z INFO  response id=6 status=200 elapsed=1ms
+2026-07-07T00:00:07.001Z INFO  client connected id=7 remote=192.168.1.12:54327
+2026-07-07T00:00:07.234Z DEBUG request id=7 method=POST path=/api/compress
+2026-07-07T00:00:07.567Z INFO  response id=7 status=200 elapsed=333ms bytes=4194304
+2026-07-07T00:00:08.001Z INFO  client connected id=8 remote=192.168.1.13:54328
+2026-07-07T00:00:08.234Z DEBUG request id=8 method=GET path=/api/list
+2026-07-07T00:00:08.235Z INFO  response id=8 status=200 elapsed=1ms
+2026-07-07T00:00:09.001Z INFO  client connected id=9 remote=192.168.1.14:54329
+2026-07-07T00:00:09.234Z DEBUG request id=9 method=POST path=/api/benchmark
+2026-07-07T00:00:09.235Z ERROR response id=9 status=500 elapsed=1ms reason=internal error
+2026-07-07T00:00:09.501Z ERROR stack: TypeError cannot read property 'level' of undefined
+2026-07-07T00:00:09.502Z ERROR at handleBenchmark (src/api.ts:142:18)
+2026-07-07T00:00:09.503Z ERROR at processTicksAndRejections (node:internal/process/task_queues:96:5)
+2026-07-07T00:00:10.001Z INFO  client connected id=10 remote=192.168.1.15:54330
+2026-07-07T00:00:10.234Z DEBUG request id=10 method=GET path=/api/health
+2026-07-07T00:00:10.235Z INFO  response id=10 status=200 elapsed=1ms

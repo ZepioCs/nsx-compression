@@ -1,0 +1,48 @@
+{
+  "project": "nsx-corpus-sample",
+  "version": "1.0.0",
+  "generated": "2026-07-07T00:00:00Z",
+  "description": "Structured JSON sample for compression benchmarking",
+  "files": [
+    {"id": 1, "path": "src/index.ts", "size": 4096, "hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90"},
+    {"id": 2, "path": "src/parser.ts", "size": 8192, "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1"},
+    {"id": 3, "path": "src/writer.ts", "size": 6144, "hash": "c3d4e5f60718293a4b5c6d7e8f90a1b2"},
+    {"id": 4, "path": "src/reader.ts", "size": 5120, "hash": "d4e5f60718293a4b5c6d7e8f90a1b2c3"},
+    {"id": 5, "path": "src/utils.ts", "size": 3072, "hash": "e5f60718293a4b5c6d7e8f90a1b2c3d4"}
+  ],
+  "configuration": {
+    "compression": {
+      "algorithm": "brotli",
+      "level": 6,
+      "window": 24,
+      "mode": "generic"
+    },
+    "io": {
+      "blockSize": 33554432,
+      "concurrency": 8,
+      "bufferPool": true
+    },
+    "filters": {
+      "delta": false,
+      "bcj": false,
+      "byteShuffle": false
+    }
+  },
+  "metadata": {
+    "author": "nsx",
+    "license": "MIT",
+    "keywords": ["compression", "archive", "brotli", "zstd", "lzma"],
+    "stats": {
+      "filesProcessed": 5,
+      "totalBytes": 26624,
+      "elapsed": 0.042,
+      "throughputMBps": 612.5
+    }
+  },
+  "entries": [
+    {"name": "compress", "calls": 1024, "errors": 0},
+    {"name": "decompress", "calls": 512, "errors": 0},
+    {"name": "list", "calls": 256, "errors": 0},
+    {"name": "benchmark", "calls": 128, "errors": 0}
+  ]
+}

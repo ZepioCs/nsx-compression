@@ -1,0 +1,3 @@
+# External corpora are fetched on demand and not redistributed.
+# See corpus/README.md for instructions.
+external/

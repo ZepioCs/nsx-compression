@@ -20,9 +20,8 @@ export class AlgorithmSelector {
     this.algorithms.set("store", new StoreAlgorithm());
     this.algorithms.set("gzip", new LZMAAlgorithm(Math.min(9, this.compressionLevel)));
     this.algorithms.set("brotli", new BrotliAlgorithm(Math.min(11, this.compressionLevel)));
-    try {
+    if (ZstdAlgorithm.isAvailable()) {
       this.algorithms.set("zstd", new ZstdAlgorithm(Math.min(22, this.compressionLevel)));
-    } catch {
     }
   }
 

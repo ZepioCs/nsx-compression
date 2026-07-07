@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "pinned": "2026-07-07",
+  "description": "NSX pinned benchmark corpus (Phase 0.6). In-repo samples are SHA256-pinned; external corpora (Silesia, enwik8) documented in corpus/README.md and fetched on demand.",
+  "samples": [
+    {
+      "name": "binary",
+      "path": "samples/binary.bin",
+      "category": "binary-mixed",
+      "size": 8192,
+      "sha256": "f545f878b006c00b43fa07fd4602cf5319fedd41dd816ef63ed223b9ac6fbc14"
+    },
+    {
+      "name": "code",
+      "path": "samples/code.ts",
+      "category": "code-source",
+      "size": 2054,
+      "sha256": "b6b7a805e87c61e693645fe5eff1887804d6f310a45aef19b4c329acc933bc54"
+    },
+    {
+      "name": "data",
+      "path": "samples/data.json",
+      "category": "code-structured",
+      "size": 1503,
+      "sha256": "ef3e38963b1f4dcf762880bf7da94d0c299df6b7f2e727abdf3229239f019b7a"
+    },
+    {
+      "name": "prose",
+      "path": "samples/prose.txt",
+      "category": "text-prose",
+      "size": 3182,
+      "sha256": "ccc6da849ea0c0cf3716a3209f447c354d2559e1af446c376d45fffacdde807d"
+    },
+    {
+      "name": "server",
+      "path": "samples/server.log",
+      "category": "text-log",
+      "size": 2763,
+      "sha256": "e39d64ffdb27a8ba36e3d51a964391c59b136ac4c4fd9e409fcde160e376ffb5"
+    }
+  ],
+  "external_corpora": {
+    "silesia": {
+      "description": "Silesia compression corpus (12-file aggregate: dickens, osdb, mozilla, mr, nci, ooffice, reymont, samba, sao, webster, x-ray, xml)",
+      "size_bytes": 211945845,
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "note": "Fetch manually into corpus/external/silesia/ (one file per entry). Listed here as the canonical large-corpus reference; not redistributed due to size."
+    },
+    "enwik8": {
+      "description": "First 100MB of English Wikipedia (XML dump)",
+      "size_bytes": 100000000,
+      "sha256_after_download": "compute and record on first fetch (deterministic from source)",
+      "source": "http://mattmahoney.net/dc/enwik8.zip",
+      "note": "Download and unzip into corpus/external/enwik8. Used for max-ratio text benchmarks. SHA256 not pre-recorded; compute via corpus/verify.ts after first fetch and commit the result to lock the pin."
+    },
+    "large_log": {
+      "description": "500MB synthetic log generator (representative server logs)",
+      "size_bytes": 524288000,
+      "source": "generated",
+      "note": "Generate with: bun run corpus/generate-log.ts 500 > corpus/external/large.log"
+    }
+  }
+}

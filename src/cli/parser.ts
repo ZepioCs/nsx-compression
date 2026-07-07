@@ -7,6 +7,8 @@ export interface CliOptions {
   verbose?: boolean;
   solid?: boolean;
   unsafe?: boolean;
+  corpus?: boolean;
+  corpusFull?: boolean;
 }
 
 export class CliParser {
@@ -72,6 +74,11 @@ export class CliParser {
         options.solid = false;
       } else if (arg === "--unsafe") {
         options.unsafe = true;
+      } else if (arg === "--corpus") {
+        options.corpus = true;
+      } else if (arg === "--corpus-full") {
+        options.corpusFull = true;
+        options.corpus = true;
       } else if (arg === "-h" || arg === "--help") {
         this.printHelp();
         process.exit(0);
@@ -96,6 +103,8 @@ Usage:
   decompress <archive> [options]
   list <archive>
   benchmark <files...> [options]
+  benchmark --corpus                Run against the pinned in-repo corpus
+  benchmark --corpus-full           Also include external corpora if present
 
 Commands:
   compress    Compress files into an archive
@@ -115,6 +124,10 @@ Compression Options:
 
 Decompression Options:
   --unsafe                Continue extraction even with missing/corrupt blocks
+
+Benchmark Options:
+  --corpus                Use pinned in-repo corpus (corpus/samples/*)
+  --corpus-full           Also include corpus/external/* if present
 
 General Options:
   -o, --output <path>     Output file or directory
